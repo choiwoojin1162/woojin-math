@@ -1,0 +1,16 @@
+{
+  "name": "website-warm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4340",
+    "build": "astro build",
+    "preview": "astro preview --port 4341"
+  },
+  "dependencies": {
+    "astro": "^5.0.0",
+    "katex": "^0.16.11",
+    "lenis": "^1.3.4"
+  }
+}

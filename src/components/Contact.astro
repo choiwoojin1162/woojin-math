@@ -1,0 +1,61 @@
+---
+import { url } from '../utils/url';
+import Rise from './Rise.astro';
+import LivingPhoto from './LivingPhoto.astro';
+import { site } from '../data/site';
+---
+<section class="ct black" id="contact" data-tone="dark" aria-labelledby="h-ct">
+  <LivingPhoto src={url('/images/contact.webp')} alt="" focus={[0.3, 0.5]} focusM={[0.25, 0.5]} flower={[0.06, 0.2, 0.05, 0.12]} leaf={0.75} />
+  <div class="shade"></div>
+  <div class="wrap split">
+    <div>
+      <Rise id="h-ct" lines={['막히는 문제부터', '이야기해 주세요.']} />
+      <p data-up>학년과 요즘 막히는 부분만 적어 주셔도 됩니다.<br />상담은 {site.consultHours}에 받습니다.</p>
+    </div>
+    <form data-form data-up data-kakao={site.kakaoUrl} data-mail={site.email}>
+      <label>학년<input name="grade" autocomplete="off" placeholder="예: 예비 고3, N수생" required /></label>
+      <label>최근 모의고사 성적<input name="score" autocomplete="off" placeholder="예: 9월 4등급" /></label>
+      <label>막히는 부분<textarea name="msg" rows="4" placeholder="자주 틀리는 단원이나 문제" required></textarea></label>
+      <button class="pill" type="submit">내용 복사하고 카카오톡 열기</button>
+      <button class="mail" type="button" data-mailbtn>메일로 보내기</button>
+      <p class="small" role="status" data-status>적은 내용은 이 사이트에 저장되지 않습니다. 카카오톡 채팅창에 붙여 넣어 보내 주세요.</p>
+    </form>
+  </div>
+</section>
+<footer class="ft black" data-tone="dark">
+  <div class="wrap">
+    <p><b>메일</b> <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <p><b>전화</b> <a href={`tel:${site.phone.replaceAll('-', '')}`}>{site.phone}</a></p>
+    <p><b>카카오톡</b> <a href={site.kakaoUrl} target="_blank" rel="noopener">{site.kakaoId}</a></p>
+    <p><b>기존 홈페이지</b> <a href={site.mainUrl}>{site.mainUrl.replace(/https:\/\/|\/$/g, '')}</a></p>
+  </div>
+  <p class="wrap small">수학 강사 최우진. 프로필 사진과 교재를 뺀 장면 사진은 AI로 만든 이미지입니다.</p>
+</footer>
+<style>
+  .ct { overflow: hidden; padding-block: clamp(110px, 12vw, 190px); min-height: 100svh; display: grid; align-items: center; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14, 8, 4, .82), rgba(14, 8, 4, .45)); }
+  .split { position: relative; align-items: center; column-gap: 5vw; }
+  .split :global(h2 + p) { margin-top: 30px; font-size: 1.08em; }
+  form { background: var(--cream); color: var(--ink); border-radius: 16px; padding: clamp(22px, 2.6vw, 40px); display: grid; gap: 20px; justify-self: end; width: min(100%, 560px); }
+  label { display: grid; gap: 7px; font-weight: 600; }
+  input, textarea { width: 100%; border: 1px solid var(--ink); border-radius: 9px; background: transparent; padding: 12px 14px; font-weight: 400; font-size: 1rem; resize: vertical; transition: box-shadow .3s; }
+  input:focus, textarea:focus { outline: 0; box-shadow: 0 0 0 3px var(--ochre); } ::placeholder { color: rgba(10, 7, 5, .58); }
+  form .pill { background: var(--ochre); width: 100%; } form .pill::before { background: var(--ink); } @media (hover: hover) { form .pill:hover { color: var(--cream); } }
+  .mail { min-height: 44px; text-decoration: underline; text-underline-offset: 5px; margin-top: -8px; }
+  .ft { padding-block: 44px 40px; } .ft > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; } .ft b { margin-right: 6px; } .ft a { display: inline-block; padding: 8px 0; } .ft .small { margin-top: 28px; opacity: .68; }
+</style>
+<script>
+  import { $ } from '../scripts/scroll';
+  // 서버가 없으므로 '보냈습니다'라고 하지 않는다. 내용을 복사하고 채팅창을 열어 준다.
+  const f = $<HTMLFormElement>('[data-form]'), st = $('[data-status]');
+  const text = () => { const d = new FormData(f); return `[상담 요청]\n학년: ${d.get('grade')}\n최근 모의고사 성적: ${d.get('score') || '-'}\n막히는 부분: ${d.get('msg')}`; };
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    // 새 창이 포커스를 가져가면 복사가 막히므로 복사를 먼저 시작한다.
+    const copied = navigator.clipboard?.writeText(text()).then(() => true, () => false);
+    const w = window.open(f.dataset.kakao, '_blank'); if (w) w.opener = null;
+    const ok = (await copied) ?? false;
+    st.textContent = (ok ? '내용을 복사했습니다. 열린 카카오톡 채팅창에 붙여 넣어 보내 주세요.' : '복사가 막혀 있습니다. 적은 내용을 직접 복사해 카카오톡에 보내 주세요.') + (w ? '' : ' 새 창이 막혔다면 아래 카카오톡 링크를 눌러 주세요.');
+  });
+  $('[data-mailbtn]').addEventListener('click', () => { if (f.reportValidity()) location.href = `mailto:${f.dataset.mail}?subject=${encodeURIComponent('수학 과외 상담 요청')}&body=${encodeURIComponent(text())}`; });
+</script>

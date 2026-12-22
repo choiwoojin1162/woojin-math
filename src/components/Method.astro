@@ -1,0 +1,101 @@
+---
+import Rise from './Rise.astro';
+import { method } from '../data/site';
+import { note } from '../data/notes';
+import { withMath } from '../utils/math';
+---
+<div class="track method-track" data-method>
+  <section class="pin method cream" data-tone="light" aria-labelledby="h-method">
+    <div class="wrap split method-in">
+      <div class="left">
+        <Rise id="h-method" lines={['어떤 문제든', '같은 순서로']} />
+        <ol>
+          {method.map((m, i) => (
+            <li data-m>
+              <div class="flip"><s aria-hidden="true">{m.was}<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 6C20 2 34 8 52 4S82 7 100 3" /></svg></s><h3>{m.title}</h3></div>
+              <div class="open"><div><p set:html={withMath(m.body)} /><p class="rm" set:html={withMath(note.remarks[i])} /></div></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <figure>
+        <div class="paper" data-paper style={`aspect-ratio:${note.strokes.aspect}`}>
+          <div class="paper-in" data-paper-in><img src={note.base} alt={note.alt} width="1701" height="2144" loading="lazy" /><canvas aria-hidden="true"></canvas></div>
+        </div>
+        <figcaption class="small">{note.source} · 직접 적은 풀이</figcaption>
+        <script type="application/json" data-note set:html={JSON.stringify({ strokes: note.strokes.strokes, cuts: note.cuts, focus: note.focus })} />
+      </figure>
+    </div>
+  </section>
+</div>
+<style>
+  .method-track { height: 420vh; }
+  .method { display: flex; align-items: center; }
+  .method-in { width: 100%; align-items: center; padding-block: 70px 30px; column-gap: 5vw; grid-template-columns: 1.05fr .95fr; }
+  .method-in :global(h2) { font-size: clamp(2.3rem, 5vw, 5.4rem); }
+  ol { margin-top: clamp(20px, 4vh, 48px); max-width: 36em; }
+  li { padding: 1.5vh 0; }
+  .flip { position: relative; height: 2.6rem; perspective: 700px; }
+  .flip s, .flip h3 { position: absolute; left: 0; top: 0; line-height: 2.6rem; white-space: nowrap; backface-visibility: hidden; transform-origin: 50% 50% -1.3rem; }
+  .flip s { text-decoration: none; font-size: clamp(1.1rem, 1rem + .6vw, 1.5rem); color: rgba(10, 7, 5, .62); }
+  .flip s svg { position: absolute; left: -2%; top: 38%; width: 104%; height: 12px; transform-origin: 0 50%; transform: scaleX(0); }
+  .flip path { fill: none; stroke: var(--pen); stroke-width: 2.6; vector-effect: non-scaling-stroke; }
+  .flip h3 { font-family: var(--head); font-weight: 400; font-size: clamp(1.7rem, 1.2rem + 1.5vw, 2.6rem); letter-spacing: -.065em; }
+  .open { display: grid; grid-template-rows: 0fr; }
+  .open > div { overflow: hidden; }
+  .open p { padding-top: 4px; } .rm { color: var(--pen); font-weight: 500; }
+  figure { justify-self: end; width: min(100%, calc((100vh - 150px) * .7933)); }
+  .paper { position: relative; overflow: hidden; background: #fff; box-shadow: 0 50px 90px -40px rgba(80, 40, 10, .6), 0 2px 6px rgba(80, 40, 10, .15); }
+  .paper-in, .paper img, .paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .paper-in { transform-origin: 0 0; will-change: transform; }
+  figcaption { margin-top: 12px; }
+  @media (max-width: 820px) {
+    .method-in { grid-template-columns: 1fr; row-gap: 14px; padding-block: 64px 14px; height: 100%; align-content: start; }
+    figure { order: -1; justify-self: center; width: min(100%, calc(44vh * .7933)); } figcaption { display: none; }
+    .method-in :global(h2) { font-size: clamp(1.7rem, 7.4vw, 2.3rem); margin-top: 8px; }
+    ol { margin-top: 6px; } li { padding: 2px 0; } .open p { font-size: .94rem; line-height: 1.55; } .open p:first-child { display: none; }
+  }
+  :global(.is-static) .flip s { display: none; } :global(.is-static) .open { grid-template-rows: 1fr; }
+</style>
+<script>
+  import { $, $$, onFrame, pinned, span, ease, lerp, clamp, isStatic } from '../scripts/scroll';
+  import { drawInk, inkLength } from '../scripts/ink';
+  const track = $('[data-method]'), items = $$('[data-m]'), inner = $('[data-paper-in]'), cv = $<HTMLCanvasElement>('canvas', inner), ctx = cv.getContext('2d')!;
+  const N = JSON.parse($('[data-note]').textContent!), meas = inkLength(N.strokes);
+  let want = 0, cur = -1, raf = 0, zoom = [0.5, 0.5, 1], zcur = [0.5, 0.5, 1];
+  const paint = () => {
+    const w = inner.offsetWidth, h = inner.offsetHeight, r = Math.min((devicePixelRatio || 1) * 1.4, 2.6);
+    if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    drawInk(ctx, N.strokes, meas, cur, Math.max(1.1, w / 340) * r, (x, y) => [x * cv.width, y * cv.height]);
+    const [x, y, s] = zcur;
+    inner.style.transform = `translate(${clamp((0.5 - x * s) * 100, (1 - s) * 100, 0)}%, ${clamp((0.5 - y * s) * 100, (1 - s) * 100, 0)}%) scale(${s})`;
+  };
+  // 펜과 확대가 목표 지점을 부드럽게 따라간다.
+  const follow = () => {
+    cur += (want - cur) * 0.16; zcur = zcur.map((v, i) => v + (zoom[i] - v) * 0.09);
+    const rest = Math.abs(want - cur) + zoom.reduce((a, v, i) => a + Math.abs(v - zcur[i]), 0);
+    if (rest < 0.002) { cur = want; zcur = [...zoom]; raf = 0; } else raf = requestAnimationFrame(follow);
+    paint();
+  };
+  new ResizeObserver(() => { if (cur >= 0) paint(); }).observe(inner);
+  onFrame(() => {
+    const st = isStatic(), p = st ? 1 : pinned(track);
+    // 앞 18%: 옛 습관에 줄을 긋는다 → 이후 단계마다 뒤집히며 열린다
+    const turn = [0.14, 0.4, 0.68], end = [0.36, 0.63, 0.88];
+    let ink = 0, z = [0.5, 0.5, 1];
+    items.forEach((li, i) => {
+      const s = $('s', li), h = $('h3', li), path = li.querySelector('svg')!, open = $('.open', li);
+      if (st) { h.style.transform = s.style.transform = open.style.gridTemplateRows = ''; return; }
+      const f = ease(span(p, turn[i], turn[i] + 0.06)), next = i < 2 ? ease(span(p, turn[i + 1], turn[i + 1] + 0.06)) : 0;
+      path.style.transform = `scaleX(${span(p, 0.01 + i * 0.035, 0.05 + i * 0.035)})`;
+      s.style.transform = `rotateX(${f * 90}deg)`; h.style.transform = `rotateX(${(f - 1) * 90}deg)`;
+      s.style.opacity = f > 0.5 ? '0' : '1'; h.style.opacity = f > 0.5 ? '1' : '0';
+      open.style.gridTemplateRows = `${f * (1 - next)}fr`;
+      ink = lerp(ink, N.cuts[i], span(p, turn[i] + 0.04, end[i]));
+      if (p > turn[i] + 0.02 && p < 0.9) z = [N.focus[i].x, N.focus[i].y, N.focus[i].scale];
+    });
+    want = st ? 1 : ink; zoom = z;
+    if (cur < 0) { cur = want; zcur = [...zoom]; paint(); } else if (!raf) raf = requestAnimationFrame(follow);
+  });
+</script>

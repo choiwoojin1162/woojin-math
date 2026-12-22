@@ -1,0 +1,69 @@
+---
+import Rise from './Rise.astro';
+import { results } from '../data/site';
+---
+<section class="res ochre" id="results" data-tone="light" aria-labelledby="h-res" data-res>
+  <div class="wrap"><Rise id="h-res" lines={['수업 뒤에', '달라진 것들']} /><p class="lead" data-up>학생마다 출발점과 공부 시간이 다릅니다. 같은 결과를 약속하는 기록은 아닙니다.</p></div>
+  <ol class="wrap">
+    {results.map((r) => (
+      <li data-r={r.kind} data-from={parseInt(r.from) || 0} data-to={r.to}>
+        <div class="num serif" aria-hidden="true">{r.kind === 'ruler' && <small>20점대 →</small>}<span data-n>{r.to}</span><em>{r.unit}</em></div>
+        <div class="art" aria-hidden="true">
+          {r.kind === 'line' && <svg viewBox="0 0 400 180"><path class="base" d="M0 170H400" /><path class="go" pathLength="1" d="M10 132C80 128 90 146 150 118S230 92 270 74S340 44 386 26" /><circle r="9" /><text x="10" y="112">6월</text><text x="386" y="62" text-anchor="end">9월</text></svg>}
+          {r.kind === 'dots' && <canvas></canvas>}
+          {r.kind === 'checks' && <div class="checks">{Array.from({ length: 8 }, (_, i) => <span><b>{23 + i}</b><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" /><path pathLength="1" d="M15 31L27 43C33 28 42 16 56 6" /></svg></span>)}</div>}
+          {r.kind === 'ruler' && <svg viewBox="0 0 400 150"><path class="fill" d="M10 62H390V112H10Z" /><path class="cup" d="M10 62H390V112H10Z" />{Array.from({ length: 21 }, (_, i) => <path class="tick" d={`M${10 + i * 19} 62V${i % 10 === 0 ? 92 : i % 2 === 0 ? 82 : 74}`} />)}{[0, 50, 100].map((v) => <text x={10 + v * 3.8} y="138" text-anchor={v === 0 ? 'start' : v === 100 ? 'end' : 'middle'}>{v}</text>)}<path class="mark" d="M0 54L-11 30H11Z" /></svg>}
+        </div>
+        <div class="txt"><p class="small"><b>{r.who}</b><br />{r.span}</p><h3>{r.title}</h3><p>{r.note}</p></div>
+      </li>
+    ))}
+  </ol>
+</section>
+<style>
+  .res { padding-block: clamp(100px, 12vw, 200px) clamp(90px, 10vw, 170px); z-index: 1; }
+  .lead { margin-top: 30px; max-width: 36em; }
+  ol { margin-top: clamp(60px, 8vw, 130px); }
+  li { display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: clamp(24px, 4vw, 70px); align-items: center; padding-block: clamp(34px, 4.4vw, 74px); border-top: 1px solid rgba(10, 7, 5, .5); }
+  .num { white-space: nowrap; font-size: clamp(6rem, 14vw, 15rem); line-height: .86; display: flex; align-items: baseline; font-variant-numeric: lining-nums tabular-nums; position: relative; }
+  .num em { font-style: normal; font-size: .22em; margin-left: .3em; letter-spacing: -.05em; }
+  .num small { position: absolute; bottom: 100%; margin-bottom: .7em; font-size: clamp(1.1rem, 1.6vw, 1.7rem); left: .2em; letter-spacing: -.04em; line-height: 1; }
+  .num:has(small) { margin-top: 2.6rem; }
+  .art { min-height: 150px; display: grid; align-items: center; }
+  .txt h3 { margin: 14px 0 8px; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .base, .go, .cup, .checks path, .checks circle { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .base { stroke-width: 1; } .go { stroke-dasharray: 1; } .art > svg > circle { fill: var(--cream); stroke: var(--ink); stroke-width: 3; }
+  text { font-size: 17px; }
+  .fill { fill: var(--rust); transform-origin: 10px 0; } .tick { stroke: var(--ink); stroke-width: 1.5; } .mark { fill: var(--cream); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  .art > canvas { width: 100%; aspect-ratio: 30 / 11; }
+  .checks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .checks span { position: relative; display: grid; place-items: center; aspect-ratio: 1; max-width: 84px; }
+  .checks svg { position: absolute; inset: 0; } .checks b { font-family: var(--head); font-weight: 400; font-size: 1.4rem; }
+  .checks circle { stroke-width: 1.2; } .checks path { stroke: var(--cream); stroke-width: 5; stroke-dasharray: 1; }
+  @media (max-width: 1000px) { li { grid-template-columns: 1fr; gap: 22px; } .art { max-width: 460px; min-height: 0; } .art > svg { max-width: 340px; } .checks { max-width: 340px; } }
+</style>
+<script>
+  import { $, $$, onFrame, span, ease, lerp, isStatic } from '../scripts/scroll';
+  // 다크 구역 위로 황토색 면이 둥글게 올라와 펴진다.
+  const root = $('[data-res]');
+  onFrame(() => { const t = isStatic() ? 1 : ease(span(1 - root.getBoundingClientRect().top / innerHeight, 0, 0.75)); root.style.clipPath = t >= 1 ? '' : `inset(0 ${(1 - t) * 7}% 0 round ${(1 - t) * 60}px ${(1 - t) * 60}px 0 0)`; });
+
+  $$('[data-r]').forEach((li) => {
+    const n = $('[data-n]', li), kind = li.dataset.r!, from = +li.dataset.from!, to = +li.dataset.to!;
+    const go = li.querySelector<SVGPathElement>('.go'), dot = li.querySelector('.art > svg > circle'), fill = li.querySelector<SVGPathElement>('.fill'), mark = li.querySelector('.mark'), cv = li.querySelector<HTMLCanvasElement>('canvas'), checks = $$('.checks span', li);
+    let L = go?.getTotalLength() || 0, prev = -1;
+    onFrame(() => {
+      const r = li.getBoundingClientRect(), t = isStatic() ? 1 : ease(span((innerHeight - r.top) / innerHeight, 0.18, 0.72));
+      if (Math.abs(t - prev) < 0.0004) return; prev = t;
+      n.textContent = String(Math.round(lerp(from, to, t)));
+      if (go && dot) { go.style.strokeDashoffset = String(1 - t); const p = go.getPointAtLength(L * t); dot.setAttribute('cx', String(p.x)); dot.setAttribute('cy', String(p.y)); }
+      checks.forEach((c, i) => { const k = span(t * 8, i, i + 1); (c.querySelector('path') as SVGPathElement).style.strokeDashoffset = String(1 - k); (c.querySelector('path') as SVGPathElement).style.opacity = k > 0 ? '1' : '0'; });
+      if (fill && mark) { const v = lerp(20, to, t); fill.style.transform = `scaleX(${v / 100})`; mark.setAttribute('transform', `translate(${10 + v * 3.8} 0)`); }
+      if (cv) {
+        // 전교 300명: 점 하나가 한 명. 앞에 선 사람 수가 줄어든다.
+        const dpr = Math.min(devicePixelRatio || 1, 2), w = (cv.width = cv.clientWidth * dpr), h = (cv.height = cv.clientHeight * dpr), c = cv.getContext('2d')!, g = w / 30, rank = Math.round(lerp(from, to, t));
+        for (let i = 0; i < 300; i++) { const x = (i % 30 + 0.5) * g, y = (Math.floor(i / 30) + 0.5) * (h / 10), me = i + 1 === rank; c.beginPath(); c.arc(x, y, me ? g * 0.62 : g * 0.2, 0, 7); c.fillStyle = me ? '#f9ffd7' : i + 1 < rank ? '#0a0705' : 'rgba(10,7,5,.32)'; c.fill(); }
+      }
+    });
+  });
+</script>

@@ -1,0 +1,13 @@
+---
+// 글자마다 올라오는 제목. 줄은 lines 로 나눈다. 화면 낭독기는 aria-label 만 읽는다.
+interface Props { lines: string[]; as?: 'h1' | 'h2' | 'p'; id?: string; delay?: number; class?: string }
+const { lines, as: Tag = 'h2', id, delay = 0, class: cls } = Astro.props;
+let i = 0;
+const html = lines
+  .map((l) => `<span class="rise">${l.split(' ').map((w) => `<span class="w">${[...w].map((c) => `<span class="c" style="--i:${i++}">${c}</span>`).join('')}</span>`).join(' ')}</span>`)
+  .join('');
+---
+<Tag id={id} class={cls} data-rise style={delay ? `--d:${delay}ms` : undefined}><span class="sr">{lines.join(' ')}</span><span aria-hidden="true" set:html={html} /></Tag>
+<style is:global>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

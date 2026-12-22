@@ -1,0 +1,50 @@
+---
+import { url } from '../utils/url';
+import '../styles/base.css';
+import 'katex/dist/katex.min.css';
+import { site } from '../data/site';
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.title}</title>
+    <meta name="description" content={site.description} />
+    <meta name="theme-color" content="#1d110a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={site.title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:image" content={new URL(url('/images/og.jpg'), Astro.site ?? Astro.url).href} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="preload" as="image" href={url('/images/hero.webp')} />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&family=Newsreader:ital,opsz,wght@0,6..72,300;1,6..72,300&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <script is:inline>
+      (function (d) {
+        d.classList.add('js');
+        // 동작 줄이기, 또는 높이가 낮은 화면(휴대폰 가로)에서는 고정 장면 대신 펼친 화면
+        var set = function () { d.classList.toggle('is-static', matchMedia('(prefers-reduced-motion: reduce)').matches || innerHeight < 560); };
+        set(); addEventListener('resize', set);
+        // 첫 화면이 뜬 뒤 나머지 사진을 미리 받아, 빨리 내려도 빈칸이 보이지 않게 한다
+        addEventListener('load', function () { document.querySelectorAll('img[loading=lazy]').forEach(function (i) { i.loading = 'eager'; }); });
+      })(document.documentElement);
+    </script>
+  </head>
+  <body>
+    <slot />
+    <div class="film" style={`background-image:url(${url('/images/grain.webp')})`} aria-hidden="true"></div>
+    <script>
+      import Lenis from 'lenis';
+      import { reduced, once, $$ } from '../scripts/scroll';
+      $$('[data-rise]').forEach((el) => once(el, () => el.classList.add('on'), 0.4));
+      $$('[data-up]').forEach((el) => once(el, () => el.classList.add('on'), 0.2));
+      if (!reduced && matchMedia('(pointer: fine)').matches) {
+        const lenis = new Lenis({ lerp: 0.11, anchors: true });
+        const raf = (t: number) => { lenis.raf(t); requestAnimationFrame(raf); };
+        requestAnimationFrame(raf);
+      }
+    </script>
+  </body>
+</html>
