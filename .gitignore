@@ -4,6 +4,6 @@ dist/
 .DS_Store
 Thumbs.db
 # 내 컴퓨터에만 둔다: 이미지 원본, 내부 점검 도구
-gen/
-docs/
-scripts/
+/gen/
+/docs/
+/scripts/
