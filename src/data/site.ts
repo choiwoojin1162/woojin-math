@@ -10,7 +10,6 @@ export const site = {
   affiliation: '한양대학교(서울) 기계공학부 25학번 재학',
   phone: '010-2579-1162',
   email: 'math.tutor.woojin@gmail.com',
-  mainUrl: 'https://choiwoojin1162.github.io/',
   kakaoId: 'math.woojin',
   kakaoUrl: 'https://open.kakao.com/o/somFxTCi',
   consultHours: '매일 08:00 – 23:00',

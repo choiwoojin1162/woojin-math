@@ -27,7 +27,6 @@ import { site } from '../data/site';
     <p><b>메일</b> <a href={`mailto:${site.email}`}>{site.email}</a></p>
     <p><b>전화</b> <a href={`tel:${site.phone.replaceAll('-', '')}`}>{site.phone}</a></p>
     <p><b>카카오톡</b> <a href={site.kakaoUrl} target="_blank" rel="noopener">{site.kakaoId}</a></p>
-    <p><b>기존 홈페이지</b> <a href={site.mainUrl}>{site.mainUrl.replace(/https:\/\/|\/$/g, '')}</a></p>
   </div>
   <p class="wrap small">수학 강사 최우진. 프로필 사진과 교재를 뺀 장면 사진은 AI로 만든 이미지입니다.</p>
 </footer>
