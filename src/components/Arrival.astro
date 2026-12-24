@@ -1,0 +1,114 @@
+---
+// 「등반」 영상에서 온 사람의 첫 화면. 영상의 마지막 장면(노을 진 서울)에서 뒤로 물러나면, 그 풍경이 공부방 창밖이 된다.
+import { url } from '../utils/url';
+import Rise from './Rise.astro';
+const tall = '(max-aspect-ratio: 4/5)';
+---
+<div class="arr-track" id="top" data-arr>
+  <section class="hero arr black" data-tone="dark" aria-labelledby="h-arr">
+    <div class="scene" data-scene>
+      <picture class="view" data-view><source media={tall} srcset={url('/images/seoul-mo.webp')} /><img src={url('/images/seoul.webp')} alt="" fetchpriority="high" /></picture>
+      <div class="room" data-room><picture><source media={tall} srcset={url('/images/room-mo.webp')} /><img src={url('/images/room.webp')} alt="" fetchpriority="high" /></picture></div>
+    </div>
+    <div class="arr-shade"></div>
+    <div class="copy wrap" data-copy>
+      <Rise as="h1" id="h-arr" lines={['이제', '같이 걷습니다.']} />
+      <p data-up style="--d:350ms">수학 강사 최우진입니다. <br />정확히 진단하고, 매주 보이게 관리하고, <br />4회마다 혼자 할 수 있는지 확인해서 보여 드립니다.</p>
+      <div class="row" data-up style="--d:500ms">
+        <a class="pill" href="#offer">무엇을 해 드리는지 보기</a>
+        <dl>
+          <div><dt>김과외 Premium Class</dt><dd>상위 2%</dd></div>
+          <div><dt>후기 등록률</dt><dd>90%</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</div>
+<style>
+  .arr-track { position: relative; height: 150vh; height: 150svh; }
+  .arr { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--espresso); }
+  .scene { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .7s; will-change: transform; }
+  .arr.seen .scene, :global(html:not(.js)) .scene { opacity: 1; }
+  .view, .room { position: absolute; inset: 0; transform-origin: 0 0; }
+  .view img, .room img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+  .view img { transition: transform 1.4s var(--out); }
+  /* 길쭉한 휴대폰에서 방 그림 위로 남는 자리를 같은 나무색으로 잇는다 */
+  .room::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 88%; height: 60%; background: linear-gradient(#140a06 78%, transparent); }
+  .arr-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 11, 6, .5), transparent 46%); opacity: 0; transition: opacity 1.2s; }
+  .in .arr-shade { opacity: 1; }
+  .copy { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-block: 90px 40px; }
+  .copy :global(h1) { font-size: clamp(2.7rem, 5.6vw, 6.6rem); }
+  .copy > p { margin-top: clamp(22px, 2.6vw, 38px); font-size: clamp(1.02rem, .9rem + .5vw, 1.3rem); line-height: 1.65; }
+  .row { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(18px, 3.4vh, 34px); margin-top: clamp(26px, 5vh, 60px); }
+  dl { display: flex; gap: clamp(24px, 3vw, 44px); }
+  dt { font-size: .84rem; opacity: .75; } dd { font-family: var(--head); font-size: 1.75rem; line-height: 1.2; letter-spacing: -.05em; }
+  /* 창밖에서 방으로 다 들어온 뒤에 글이 나온다 */
+  :global(.js) .arr:not(.in) .copy :global(.c) { transform: translateY(115%) rotate(9deg); }
+  :global(.js) .arr:not(.in) .copy [data-up] { opacity: 0; transform: translateY(34px); visibility: hidden; }
+  @media (max-aspect-ratio: 4/5) {
+    .copy { justify-content: flex-start; padding-block: 92px 26px; }
+    .copy :global(h1) { font-size: clamp(2.6rem, 12.6vw, 5.4rem); }
+    .copy > p { margin-top: 16px; font-size: clamp(1rem, 4.1vw, 1.5rem); line-height: 1.6; }
+    .row { margin-top: auto; gap: 18px; }
+    .arr-shade { background: linear-gradient(transparent 62%, rgba(20, 11, 6, .82) 84%); }
+  }
+  :global(.is-static) .arr-track { height: auto; }
+  :global(.is-static) .arr { position: relative; height: max(100vh, 560px); }
+</style>
+<script>
+  import { $, onFrame, clamp, isStatic, reduced } from '../scripts/scroll';
+  // 그림 속 자리(원본 픽셀): 유리 전체, 처음에 들여다볼 왼쪽 유리, 마지막에 창밖 풍경이 놓일 자리
+  const WIDE = { w: 1672, h: 941, glass: [736, 93, 1611, 541], pane: [738, 95, 1166, 538], view: [698, 62, 1658, 602] };
+  const TALL = { w: 941, h: 1672, glass: [83, 739, 862, 1118], pane: [85, 741, 460, 1115], view: [43, 560, 903, 2089] };
+  const root = $('[data-arr]'), arr = $('.arr', root), scene = $('[data-scene]'), view = $('[data-view]'), room = $('[data-room]'), copy = $('[data-copy]');
+  type Box = [number, number, number, number]; // 왼쪽, 위, 너비, 높이
+  let R: Box, V: Box, R0: Box, V0: Box, last = 1; // 끝 자리와 처음 자리
+  const tall = matchMedia('(max-aspect-ratio: 4/5)');
+  function layout() {
+    const W = arr.clientWidth, H = arr.clientHeight, c = tall.matches ? TALL : WIDE;
+    const k = tall.matches ? Math.max((W * 1.08) / c.w, (H * 0.8) / c.h) : Math.max(W / c.w, H / c.h);
+    const x = (W - c.w * k) / 2, y = tall.matches ? H - c.h * k : (H - c.h * k) * 0.35;
+    const at = (b: number[], q: Box): Box => { const s = q[2] / c.w; return [q[0] + b[0] * s, q[1] + b[1] * s, (b[2] - b[0]) * s, (b[3] - b[1]) * s]; };
+    R = [x, y, c.w * k, c.h * k]; V = at(c.view, R);
+    // 처음: 왼쪽 유리 한 장이 화면보다 커서 창틀이 안 보이고, 풍경은 영상처럼 화면을 가득 채운다.
+    const p = at(c.pane, R), S = Math.max(W / p[2], H / p[3]) * 1.03;
+    R0 = [W / 2 - (p[0] + p[2] / 2 - x) * S, H / 2 - (p[1] + p[3] / 2 - y) * S, R[2] * S, R[3] * S];
+    const a = V[2] / V[3], vw = Math.max(W, H * a), vh = vw / a; V0 = [(W - vw) / 2, (H - vh) / 2, vw, vh];
+    // 창틀 네 변이 모두 화면에 들어오기 전에는 풍경이 줄지 않아야 틈이 안 생긴다.
+    const g1 = at(c.glass, R), g0 = at(c.glass, R0), edge = (from: number, to: number) => (to > 0 ? to / (to - from) : 1);
+    last = Math.min(edge(g0[0], g1[0]), edge(g0[1], g1[1]), edge(W - g0[0] - g0[2], W - g1[0] - g1[2]), edge(H - g0[1] - g0[3], H - g1[1] - g1[3]));
+    for (const [el, b] of [[room, R], [view, V]] as const) Object.assign(el.style, { inset: 'auto', left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 'px', height: b[3] + 'px' });
+  }
+  const frames = (from: Box, to: Box, f: (p: number) => number) => Array.from({ length: 61 }, (_, i) => {
+    const q = f(i / 60), m = (j: number) => to[j] + (from[j] - to[j]) * q;
+    return { transform: `translate3d(${m(0) - to[0]}px, ${m(1) - to[1]}px, 0) scale(${m(2) / to[2]})` };
+  });
+  let runs: Animation[] = [];
+  const land = () => { runs.forEach((a) => a.cancel()); runs = []; arr.classList.add('seen', 'in'); };
+  function pullBack() {
+    const S = R0[2] / R[2], ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
+    const near = (t: number) => (S ** (1 - ease(t)) - 1) / (S - 1), far = (t: number) => Math.sin((Math.min(1, near(t) / last) * Math.PI) / 2);
+    const o: KeyframeAnimationOptions = { duration: 3600, delay: 900, fill: 'both' };
+    runs = [room.animate(frames(R0, R, near), o), view.animate(frames(V0, V, far), o)];
+    arr.classList.add('seen');
+    setTimeout(() => arr.classList.add('in'), 900 + 3600 * 0.9);
+    runs[0].finished.then(land, () => {});
+  }
+  layout();
+  addEventListener('resize', () => { if (runs.length) land(); layout(); });
+  const skip = reduced || isStatic() || !!location.hash || scrollY > 60;
+  const pics = [...scene.querySelectorAll('img')].map((i) => i.decode().then(() => true, () => false));
+  if (skip) land();
+  else Promise.race([Promise.all(pics).then((a) => a.every(Boolean)), new Promise<boolean>((r) => setTimeout(r, 7000, false))]).then((ok) => (ok && scrollY < 60 ? pullBack() : land()));
+  // 마우스를 움직이면 창밖 풍경만 살짝 어긋나 깊이가 느껴진다.
+  if (!reduced && matchMedia('(pointer: fine)').matches) {
+    const img = $('img', view);
+    addEventListener('pointermove', (e) => { if (arr.classList.contains('in')) img.style.transform = `translate(${(e.clientX / innerWidth - 0.5) * 14}px, ${(e.clientY / innerHeight - 0.5) * 8}px)`; }, { passive: true });
+  }
+  onFrame(() => {
+    if (isStatic()) { scene.style.transform = copy.style.transform = copy.style.opacity = ''; return; }
+    const p = clamp(-root.getBoundingClientRect().top / innerHeight, 0, 1.5);
+    scene.style.transform = p ? `scale(${1 + p * 0.09}) translateY(${p * -3}%)` : '';
+    copy.style.transform = `translateY(${p * -130}px)`; copy.style.opacity = String(clamp(1.25 - p * 1.7));
+  });
+</script>

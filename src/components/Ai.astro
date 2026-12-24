@@ -1,0 +1,42 @@
+---
+import Rise from './Rise.astro';
+import { ai } from '../data/site';
+---
+<section class="ai" id="ai" data-tone="dark" aria-labelledby="h-ai">
+  <div class="wrap split head">
+    <Rise id="h-ai" lines={['공부하는 법과', 'AI도 가르칩니다.']} />
+    <p data-up>{ai.body}</p>
+  </div>
+  <div class="wrap ask" data-ask>
+    <p class="was"><span class="small">답만 받는 질문</span><s>{ai.was}<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" data-strike><path d="M0 6C20 2 34 8 52 4S82 7 100 3" /></svg></s></p>
+    <p class="now"><span class="small">스스로 풀게 되는 질문</span><span class="sr">{ai.now}</span><span class="serif q" aria-hidden="true">{[...ai.now].map((c) => <i data-ch>{c}</i>)}</span></p>
+  </div>
+  <ol class="wrap ways">{ai.ways.map((w, i) => <li data-up style={`--d:${i * 90}ms`}><h3>{w.title}</h3><p>{w.body}</p></li>)}</ol>
+  <div class="wrap foot" data-up><p>{ai.note}</p><a class="pill" href="#contact">AI 수업 상담 요청</a></div>
+</section>
+<style>
+  .ai { background: var(--espresso); color: var(--cream); padding-block: clamp(100px, 12vw, 200px); }
+  .head { align-items: end; } .head p { max-width: 31em; font-size: 1.08em; }
+  .ask { margin-top: clamp(70px, 9vw, 150px); }
+  .ask .small { display: block; margin-bottom: 8px; color: var(--ochre); font-weight: 700; }
+  .was s { position: relative; display: inline-block; text-decoration: none; font-size: clamp(1.2rem, 1rem + 1vw, 1.9rem); opacity: .7; }
+  .was svg { position: absolute; left: -2%; top: 36%; width: 104%; height: 14px; transform-origin: 0 50%; }
+  .was path { fill: none; stroke: var(--ochre); stroke-width: 2.6; vector-effect: non-scaling-stroke; }
+  .now { margin-top: clamp(34px, 4vw, 60px); }
+  .q { display: block; font-size: clamp(1.75rem, 3.9vw, 4.2rem); line-height: 1.36; max-width: 21em; word-break: keep-all; }
+  .q i { font-style: normal; }
+  .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px clamp(28px, 4vw, 70px); margin-top: clamp(70px, 9vw, 140px); }
+  .ways li { border-top: 1px solid rgba(249, 255, 215, .4); padding-top: 22px; } .ways p { margin-top: 10px; opacity: .86; }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 28px 60px; margin-top: clamp(56px, 6vw, 100px); } .foot p { max-width: 36em; opacity: .86; } .foot .pill { flex: none; }
+  @media (max-width: 820px) { .ways { grid-template-columns: 1fr; } .foot { display: grid; } }
+</style>
+<script>
+  import { $, $$, onFrame, seen, span, isStatic } from '../scripts/scroll';
+  // 스크롤하면 앞 질문에 줄이 그어지고, 새 질문이 한 글자씩 또렷해진다.
+  const box = $('[data-ask]'), line = document.querySelector<SVGElement>('[data-strike]')!, ch = $$('[data-ch]');
+  onFrame(() => {
+    const v = isStatic() ? 1 : seen(box), n = span(v, 0.36, 0.66) * (ch.length + 6);
+    line.style.transform = `scaleX(${span(v, 0.24, 0.36)})`;
+    ch.forEach((c, i) => (c.style.opacity = String(0.16 + 0.84 * span(n, i, i + 6))));
+  });
+</script>

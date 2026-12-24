@@ -10,7 +10,7 @@ const path = weekly.points.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join
   <div class="wrap split">
     <div class="stick"><Rise id="h-offer" lines={['제가', '해 드리는 일']} /></div>
     <div>
-      <ul class="offers">{offers.map((o, i) => <li data-up style={`--d:${i * 60}ms`}><h3>{o.title}</h3><p>{o.body}</p></li>)}</ul>
+      <ul class="offers">{offers.map((o, i) => <li data-up style={`--d:${i * 60}ms`}><h3>{o.title}</h3><p>{o.body}</p>{o.link && <a class="more" href={o.link[1]}>{o.link[0]}</a>}</li>)}</ul>
       <a class="pill" href="#contact" data-up>상담 요청</a>
     </div>
   </div>
@@ -52,6 +52,7 @@ const path = weekly.points.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join
   .stick { position: sticky; top: 16vh; align-self: start; }
   .offers { display: grid; gap: clamp(38px, 4.4vw, 68px); max-width: 33em; margin-bottom: clamp(44px, 5vw, 76px); }
   .offers p { margin-top: 10px; opacity: .86; }
+  .more { display: inline-block; padding: 8px 0; margin-top: 4px; font-weight: 700; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .desk { margin-top: clamp(80px, 11vw, 180px); }
   .desk-in { position: relative; overflow: hidden; border-radius: 6px; }
   .desk img { width: 100%; height: auto; }

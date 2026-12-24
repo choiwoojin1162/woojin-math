@@ -1,0 +1,18 @@
+---
+// 「등반」 영상을 보고 들어오는 주소(/film/). 이야기는 영상에서 봤으니 건너뛰고, 해 드리는 일부터 보여 준다.
+import Page from '../layouts/Page.astro';
+import Header from '../components/Header.astro';
+import Arrival from '../components/Arrival.astro';
+import Offer from '../components/Offer.astro';
+import Method from '../components/Method.astro';
+import Ai from '../components/Ai.astro';
+import Results from '../components/Results.astro';
+import Reviews from '../components/Reviews.astro';
+import Book from '../components/Book.astro';
+import Plan from '../components/Plan.astro';
+import Contact from '../components/Contact.astro';
+---
+<Page film>
+  <Header film />
+  <main><Arrival /><Offer /><Method /><Ai /><Results /><Reviews /><Book /><Plan /><Contact film /></main>
+</Page>

@@ -3,6 +3,7 @@ import { url } from '../utils/url';
 import Rise from './Rise.astro';
 import LivingPhoto from './LivingPhoto.astro';
 import { site } from '../data/site';
+const { film = false } = Astro.props;
 ---
 <section class="ct black" id="contact" data-tone="dark" aria-labelledby="h-ct">
   <LivingPhoto src={url('/images/contact.webp')} alt="" focus={[0.3, 0.5]} focusM={[0.25, 0.5]} flower={[0.06, 0.2, 0.05, 0.12]} leaf={0.75} />
@@ -15,7 +16,7 @@ import { site } from '../data/site';
     <form data-form data-up data-kakao={site.kakaoUrl} data-mail={site.email}>
       <label>학년<input name="grade" autocomplete="off" placeholder="예: 예비 고3, N수생" required /></label>
       <label>최근 모의고사 성적<input name="score" autocomplete="off" placeholder="예: 9월 4등급" /></label>
-      <label>막히는 부분<textarea name="msg" rows="4" placeholder="자주 틀리는 단원이나 문제" required></textarea></label>
+      <label>막히는 부분<textarea name="msg" rows="4" placeholder="자주 틀리는 단원이나 문제, 배우고 싶은 AI 활용" required></textarea></label>
       <button class="pill" type="submit">내용 복사하고 카카오톡 열기</button>
       <button class="mail" type="button" data-mailbtn>메일로 보내기</button>
       <p class="small" role="status" data-status>적은 내용은 이 사이트에 저장되지 않습니다. 카카오톡 채팅창에 붙여 넣어 보내 주세요.</p>
@@ -28,7 +29,7 @@ import { site } from '../data/site';
     <p><b>전화</b> <a href={`tel:${site.phone.replaceAll('-', '')}`}>{site.phone}</a></p>
     <p><b>카카오톡</b> <a href={site.kakaoUrl} target="_blank" rel="noopener">{site.kakaoId}</a></p>
   </div>
-  <p class="wrap small">수학 강사 최우진. 프로필 사진과 교재를 뺀 장면 사진은 AI로 만든 이미지입니다.</p>
+  <p class="wrap small">수학 강사 최우진. 프로필 사진과 교재를 뺀 장면 사진은 AI로 만든 이미지입니다.{film && <> 창밖 풍경의 지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></>}</p>
 </footer>
 <style>
   .ct { overflow: hidden; padding-block: clamp(110px, 12vw, 190px); min-height: 100svh; display: grid; align-items: center; }
