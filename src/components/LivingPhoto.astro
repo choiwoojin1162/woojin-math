@@ -22,7 +22,7 @@ const { src, alt, eager, focus = [0.5, 0.5], focusM = focus, steam = [0, 0, 0, 0
   @media (max-width: 820px) { .living img { object-position: var(--fm); } }
 </style>
 <script>
-  import { $$, reduced, whileVisible } from '../scripts/scroll';
+  import { $$, clamp, reduced, whileVisible } from '../scripts/scroll';
   const VERT = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
   const FRAG = `precision highp float;varying vec2 v;uniform sampler2D tex;uniform vec2 res,img,focus,mouse;uniform vec4 steam,flower;uniform float t,leaf;
   float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -83,7 +83,7 @@ const { src, alt, eager, focus = [0.5, 0.5], focusM = focus, steam = [0, 0, 0, 0
     };
     new ResizeObserver(size).observe(root); size();
     const m = { x: 0.5, y: 0.1, tx: 0.5, ty: 0.1 };
-    addEventListener('pointermove', (e) => { const r = root.getBoundingClientRect(); m.tx = ((e.clientX - r.left) / r.width) * 2 - 1; m.ty = ((e.clientY - r.top) / r.height) * 2 - 1; }, { passive: true });
+    addEventListener('pointermove', (e) => { const r = root.getBoundingClientRect(); m.tx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1); m.ty = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1); }, { passive: true });
     whileVisible(root, (t) => {
       m.x += (m.tx - m.x) * 0.045; m.y += (m.ty - m.y) * 0.045;
       gl.uniform2f(u.mouse, m.x, m.y); gl.uniform1f(u.t, t % 3600);

@@ -11,7 +11,7 @@ const words = story.quote.split(' ');
     <Rise id="h-story" lines={['제 이야기']} />
     <div class="story-body">
       <p data-up>{story.body}</p>
-      <figure data-up style="--d:120ms"><img src={url('/images/profile-4x5.webp')} alt="최우진 프로필 사진" width="72" height="72" loading="lazy" /><figcaption>최우진<br /><span class="small">한양대학교 기계공학부 25학번</span></figcaption></figure>
+      <figure data-up style="--d:120ms"><img src={url('/images/profile.webp')} alt="최우진 프로필 사진" width="72" height="72" loading="lazy" /><figcaption>최우진<br /><span class="small">한양대학교 기계공학부 25학번</span></figcaption></figure>
     </div>
   </div>
   <p class="quote serif wrap" data-quote aria-label={story.quote}>{words.map((w) => <span aria-hidden="true">{w} </span>)}</p>
@@ -42,7 +42,7 @@ const words = story.quote.split(' ');
   .story { z-index: 2; padding-block: clamp(110px, 13vw, 210px) clamp(70px, 9vw, 150px); overflow: clip; }
   .story-body { max-width: 34em; font-size: 1.1em; }
   figure { display: flex; align-items: center; gap: 16px; margin-top: 34px; line-height: 1.45; font-weight: 700; }
-  figure img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; }
+  figure img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: 50% 50%; }
   figure span { font-weight: 400; }
   .quote { margin-top: clamp(90px, 13vw, 220px); font-size: clamp(2rem, 4.5vw, 5rem); line-height: 1.32; max-width: calc(13em + var(--pad) * 2); position: relative; }
   .quote span { opacity: .13; }
