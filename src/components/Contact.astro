@@ -29,7 +29,7 @@ const { film = false } = Astro.props;
     <p><b>전화</b> <a href={`tel:${site.phone.replaceAll('-', '')}`}>{site.phone}</a></p>
     <p><b>카카오톡</b> <a href={site.kakaoUrl} target="_blank" rel="noopener">{site.kakaoId}</a></p>
   </div>
-  <p class="wrap small">수학 강사 최우진. 프로필 사진과 교재를 뺀 장면 사진은 AI로 만든 이미지입니다.{film && <> 창밖 풍경의 지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></>}</p>
+  <p class="wrap small">수학 강사 최우진. 장면 사진과 교재 표지의 배경 그림은 AI로 만든 이미지입니다.{film && <> 창밖 풍경의 지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></>}</p>
 </footer>
 <style>
   .ct { overflow: hidden; padding-block: clamp(110px, 12vw, 190px); min-height: 100svh; display: grid; align-items: center; }

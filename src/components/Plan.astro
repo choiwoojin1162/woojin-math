@@ -7,7 +7,7 @@ const R = 150, C = 2 * Math.PI * R;
 <section class="plan cream" id="plan" data-tone="light" aria-labelledby="h-plan">
   <div class="wrap split">
     <div class="stick">
-      <Rise id="h-plan" lines={['시범 60분부터', '시작합니다.']} />
+      <Rise id="h-plan" lines={['시범 50분부터', '시작합니다.']} />
       <div class="clock" aria-hidden="true">
         <svg viewBox="0 0 360 360">
           {Array.from({ length: 60 }, (_, i) => <line x1="180" y1="8" x2="180" y2={i % 5 ? 15 : 22} transform={`rotate(${i * 6} 180 180)`} />)}
@@ -19,10 +19,10 @@ const R = 150, C = 2 * Math.PI * R;
     </div>
     <ol class="trial" data-trial>{trial.map((t) => <li data-t data-at={t.at} data-len={t.len}><span class="small">{t.at}–{t.at + t.len}분</span><h3>{t.title}</h3><p>{t.body}</p></li>)}</ol>
   </div>
-  <div class="wrap prices">
+  <div class="wrap prices" id="prices">
     <h2 class="sub" data-up>수업료</h2>
-    <ul>{plans.map((p) => <li data-price><h3>{p.name}</h3><p>{p.body}</p><strong class="serif">{p.price}</strong></li>)}</ul>
-    <p class="small note">4회 단위 선결제입니다. 수업은 1회 2시간이고, 기본 교재는 무료로 드립니다.</p>
+    <ul>{plans.map((p) => <li data-price><h3>{p.name}</h3><p>{p.body}</p><strong class="serif"><small>{p.unit}</small>{p.price}</strong></li>)}</ul>
+    <p class="small note">4주 단위 선결제입니다. 대수 · 미적분Ⅰ · 확률과 통계 전 범위를 가르치고, 수업에 쓰는 기본 교재는 무료로 드립니다.</p>
   </div>
   <div class="wrap split faq">
     <div class="stick"><Rise lines={['자주 묻는', '질문']} /><img class="tool" src={url('/images/cut-compass.webp')} alt="" width="532" height="900" loading="lazy" data-tool /></div>
@@ -43,6 +43,7 @@ const R = 150, C = 2 * Math.PI * R;
   .prices li::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(var(--pad) * -1); background: var(--ochre); transform: scaleY(0); transform-origin: 50% 100%; transition: transform .6s var(--out); }
   @media (hover: hover) { .prices li:hover::before { transform: scaleY(1); } .prices li:hover { padding-inline: 14px; } }
   .prices strong { font-weight: 300; font-size: clamp(1.8rem, 3.2vw, 3.4rem); white-space: nowrap; text-align: right; }
+  .prices small { font-family: var(--body); font-size: .9rem; font-weight: 600; letter-spacing: -.02em; margin-right: 12px; vertical-align: .35em; }
   .note { margin-top: 20px; }
   .faq { margin-top: clamp(110px, 14vw, 230px); }
   .tool { width: clamp(120px, 15vw, 240px); height: auto; margin-top: 5vh; will-change: transform; }
@@ -55,11 +56,11 @@ const R = 150, C = 2 * Math.PI * R;
 </style>
 <script>
   import { $, $$, onFrame, seen, span, lerp, isStatic, reduced } from '../scripts/scroll';
-  // 시곗바늘이 60분을 돌며 지금 읽는 순서를 채운다.
+  // 60분짜리 시계판에서 시곗바늘이 50분까지 돌며 지금 읽는 순서를 채운다.
   const ol = $('[data-trial]'), lis = $$('[data-t]'), arcs = [...document.querySelectorAll<SVGCircleElement>('[data-arc]')], hand = $('[data-hand]'), min = $('[data-min]'), cup = $('[data-tool]');
   onFrame(() => {
     let m = 0;
-    if (isStatic()) m = 60; else lis.forEach((li) => { const r = li.getBoundingClientRect(), t = span(innerHeight * 0.62, r.top, r.bottom); m += t * +li.dataset.len!; li.classList.toggle('on', t > 0); });
+    if (isStatic()) m = 50; else lis.forEach((li) => { const r = li.getBoundingClientRect(), t = span(innerHeight * 0.62, r.top, r.bottom); m += t * +li.dataset.len!; li.classList.toggle('on', t > 0); });
     hand.setAttribute('transform', `rotate(${m * 6} 180 180)`); min.textContent = String(Math.round(m));
     arcs.forEach((a, i) => { const at = +lis[i].dataset.at!, len = +lis[i].dataset.len!, L = +a.dataset.len!; a.style.strokeDashoffset = String(L * (1 - span(m, at, at + len))); a.style.opacity = m > at ? '1' : '0'; });
     if (!isStatic()) { const v = seen(cup); cup.style.transform = `translateY(${lerp(60, -40, v)}px) rotate(${lerp(-22, 16, v)}deg)`; }

@@ -4,6 +4,7 @@
 
 - 미리 보기: `npm.cmd run dev` → http://localhost:4340
 - 글·가격·후기 고치기: `src/data/site.ts`
+- 교재 그림 다시 뽑기(책 PDF가 바뀌면): `python -X utf8 scripts/book.py`
 - 색·글꼴: `src/styles/base.css`
 - 올리기: `main` 브랜치에 push하면 1~2분 뒤 자동으로 반영됩니다.
 
