@@ -14,6 +14,13 @@ export const site = {
   kakaoId: 'math.woojin',
   kimstudyUrl: 'https://kimstudy.com/tutor/5bb888b9-b1a1-4cc0-98eb-6cdac0f45fcd',
   kakaoUrl: 'https://open.kakao.com/o/somFxTCi',
+  sns: [
+    { name: '인스타그램', href: 'https://www.instagram.com/math.woojin/' },
+    { name: '스레드', href: 'https://www.threads.com/@math.woojin' },
+    { name: '블로그', href: 'https://blog.naver.com/math_woojin_' },
+    // 핸들이 바뀌어도 열리도록 채널 고유 주소를 쓴다.
+    { name: '유튜브', href: 'https://www.youtube.com/channel/UCkC5E1c2tQ_YNFtKhTi1Djw' },
+  ],
   consultHours: '매일 08:00 – 23:00',
   lessonHours: '월–금 17:00 – 23:00',
 };
