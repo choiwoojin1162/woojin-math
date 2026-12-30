@@ -1,14 +1,14 @@
 ---
 import { url } from '../utils/url';
 import Rise from './Rise.astro';
-import { reviews, site } from '../data/site';
+import { reviews } from '../data/site';
 const photos: Record<number, string> = { 0: url('/images/letters.webp'), 3: url('/images/chair.webp'), 6: url('/images/worksheet.webp') };
 ---
 <div class="track rev-track" id="reviews" data-rev>
   <section class="pin rev black" data-tone="dark" aria-labelledby="h-rev">
     <div class="wrap rev-head">
       <Rise id="h-rev" lines={['함께한 분들이', '남긴 말']} />
-      <p class="small">김과외 인증 후기 원문입니다. <a href={site.kimstudyUrl} target="_blank" rel="noopener">김과외 프로필에서 보기 ↗</a><br /> 김과외는 후기 확인용입니다. 지금은 카카오톡 연락만 봅니다.<br /> 후기 속 관리 방식은 당시 기준이고, 지금은 수업 보고서와 주간 리포트로 보내 드립니다.</p>
+      <p class="small">김과외 인증 후기 원문입니다.<br /> 김과외는 후기 확인용입니다. 지금은 카카오톡 연락만 봅니다.<br /> 후기 속 관리 방식은 당시 기준이고, 지금은 수업 보고서와 주간 리포트로 보내 드립니다.</p>
     </div>
     <ul class="row" data-row tabindex="0" aria-label="후기 10건">
       {reviews.map((r, i) => (
@@ -31,7 +31,7 @@ const photos: Record<number, string> = { 0: url('/images/letters.webp'), 3: url(
   .ph { width: min(24vw, 38vh); aspect-ratio: 4 / 5; overflow: hidden; flex: none; } .ph img { width: 135%; max-width: none; height: 100%; object-fit: cover; }
   blockquote { width: clamp(320px, 31vw, 500px); display: flex; flex-direction: column; justify-content: space-between; gap: 30px; font-size: clamp(1rem, .9rem + .35vw, 1.2rem); line-height: 1.72; }
   .long { width: clamp(380px, 38vw, 620px); }
-  .xlong { width: clamp(460px, 50vw, 820px); } .rev-head a { text-decoration: underline; text-underline-offset: 4px; }
+  .xlong { width: clamp(460px, 50vw, 820px); }
   footer { line-height: 1.5; } footer b { font-size: 1.25em; }
   .bar i { display: block; height: 1px; background: rgba(249, 255, 215, .3); } .bar b { display: block; height: 3px; translate: 0 -1px; background: var(--ochre); transform-origin: 0 0; transform: scaleX(0); }
   @media (max-width: 820px) {
