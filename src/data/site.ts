@@ -132,6 +132,19 @@ export const book = {
     { id: 'counting', subject: '확률과 통계', name: '경우의 수', facts: '평가원 4점 21문항 · 준비 문항 68개 · 220쪽' },
     { id: 'log', subject: '대수', name: '지수와 로그', facts: '평가원 4점 28문항 · 준비 문항 92개 · 290쪽' },
   ],
+  // 아홉 권 전체(표지 확정). 새 권이 나오면 out 을 true 로 바꾼다. 2026-12-30: 매주 두 권씩 더 낸다.
+  series: [
+    { id: 'counting', subject: '확률과 통계', name: '경우의 수', out: true },
+    { id: 'log', subject: '대수', name: '지수와 로그', out: true },
+    { id: 'trig', subject: '대수', name: '삼각함수', out: false },
+    { id: 'sequence', subject: '대수', name: '수열', out: false },
+    { id: 'limit', subject: '미적분Ⅰ', name: '함수의 극한과 연속', out: false },
+    { id: 'derivative', subject: '미적분Ⅰ', name: '미분', out: false },
+    { id: 'integral', subject: '미적분Ⅰ', name: '적분', out: false },
+    { id: 'probability', subject: '확률과 통계', name: '확률', out: false },
+    { id: 'statistics', subject: '확률과 통계', name: '통계', out: false },
+  ],
+  seriesNote: '경우의 수와 지수와 로그가 먼저 나왔습니다. 나머지 일곱 권도 매주 두 권씩 이어서 냅니다.',
   // 책을 펼치면 만나는 차례
   inside: [
     { img: 'concept', title: '개념과 풀이 원칙', body: '교과서 개념을 확인하고, 문제에서 언제 꺼내 쓰는지까지 읽습니다.', alt: '지수와 로그 권의 개념 쪽. 그래프를 옮기고 접고 키우는 방법을 표와 그림으로 설명한다' },

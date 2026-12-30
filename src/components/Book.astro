@@ -23,6 +23,15 @@ import { book } from '../data/site';
   </section>
 </div>
 
+<div class="track sr-track" data-series>
+  <section class="pin series" data-tone="dark" aria-labelledby="h-series">
+    <div class="wrap sr-head"><Rise id="h-series" lines={['아홉 권으로 이어집니다.']} /><p>{book.seriesNote}</p></div>
+    <ul class="row" data-shelf>
+      {book.series.map((v) => <li><img src={url(`/images/series-${v.id}.webp`)} alt={`『생각의 이유』 ${v.subject} ${v.name} 표지`} width="720" height="1018" loading="lazy" /><h3>{v.name}</h3><p class="small">{v.subject} · {v.out ? '나왔습니다' : '준비 중'}</p></li>)}
+    </ul>
+  </section>
+</div>
+
 <div class="track in-track" data-inside>
   <section class="pin inside cream" data-tone="light" aria-labelledby="h-inside">
     <div class="wrap split in-in">
@@ -56,6 +65,14 @@ import { book } from '../data/site';
   .bk img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 1px 2px 2px 1px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .06); }
   .edge { position: absolute; top: .6%; bottom: .6%; right: 0; width: var(--t); background: repeating-linear-gradient(90deg, #f3eee2 0 1px, #d5cdbb 1px 3px); transform-origin: 100% 50%; transform: translateX(-1px) rotateY(-90deg); }
   .under { position: absolute; inset: 0; background: #0a0507; transform: translateZ(calc(var(--t) * -1)); box-shadow: 0 50px 90px 10px rgba(0, 0, 0, .75); }
+
+  .sr-track { height: 300vh; }
+  .series { background: #0d0508; color: var(--cream); display: flex; flex-direction: column; justify-content: center; gap: clamp(28px, 5vh, 56px); }
+  .sr-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px 50px; } .sr-head :global(h2) { font-size: clamp(2.1rem, 4.4vw, 4.8rem); } .sr-head p { max-width: 24em; }
+  .row { display: flex; gap: clamp(18px, 2.4vw, 40px); width: max-content; padding-inline: var(--pad); will-change: transform; }
+  .row li { width: min(38svh, 68vw); flex: none; } .row img { width: 100%; height: auto; box-shadow: 0 30px 60px -24px #000, 0 0 0 1px rgba(255, 255, 255, .07); } .row h3 { margin-top: 16px; }
+  @media (max-width: 820px) { .sr-head { display: grid; } }
+  :global(.is-static) .series { padding-block: 90px; } :global(.is-static) .row { width: auto; flex-wrap: wrap; } :global(.is-static) .row li { width: min(200px, 40vw); }
 
   .in-track { height: 520vh; }
   .inside { display: flex; align-items: center; }
@@ -102,6 +119,9 @@ import { book } from '../data/site';
     });
     vols.forEach((v, i) => (v.style.opacity = String(lerp(0.55, 1, i ? a : 1 - a))));
   });
+  // 아홉 권이 옆으로 지나간다.
+  const st = $('[data-series]'), row = $('[data-shelf]');
+  onFrame(() => { row.style.transform = isStatic() ? '' : `translate3d(${-span(pinned(st), 0.06, 0.94) * Math.max(0, row.scrollWidth - document.documentElement.clientWidth)}px, 0, 0)`; });
   // 2) 책 속 쪽이 차례대로 한 장씩 덮인다. 왼쪽은 지금 보는 차례를 펼친다.
   const it = $('[data-inside]'), pages = $$('[data-page]'), steps = $$('[data-step-in]'), N = pages.length;
   onFrame(() => {
