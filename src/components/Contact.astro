@@ -25,10 +25,6 @@ const { film = false } = Astro.props;
 <footer class="ft black" data-tone="dark">
   <div class="wrap">
     <p><b>카카오톡</b> <a href={site.kakaoUrl} target="_blank" rel="noopener">{site.kakaoId}</a></p>
-    <div id="kimstudy" class="kim">
-      <p><b>후기 확인</b> <a href={site.kimstudyUrl} target="_blank" rel="noopener">김과외 프로필 <span aria-hidden="true">↗</span></a></p>
-      <p>상담은 지금 카카오톡으로만 합니다.<br />김과외로는 상담을 받지 않습니다.</p>
-    </div>
   </div>
   <ul class="wrap sns" aria-label="다른 곳에서 보기">
     {site.sns.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.name} <span aria-hidden="true">↗</span></a></li>)}
@@ -45,7 +41,6 @@ const { film = false } = Astro.props;
   input, textarea { width: 100%; border: 1px solid var(--ink); border-radius: 9px; background: transparent; padding: 12px 14px; font-weight: 400; font-size: 1rem; resize: vertical; transition: box-shadow .3s; }
   input:focus, textarea:focus { outline: 0; box-shadow: 0 0 0 3px var(--ochre); } ::placeholder { color: rgba(10, 7, 5, .58); }
   form .pill { background: var(--ochre); width: 100%; } form .pill::before { background: var(--ink); } @media (hover: hover) { form .pill:hover { color: var(--cream); } }
-  .kim { scroll-margin-top: 50vh; }
   .ft { padding-block: 44px 40px; } .ft > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; } .ft b { margin-right: 6px; } .ft a { display: inline-block; padding: 8px 0; } .ft .sns { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 14px; list-style: none; } .ft .small { margin-top: 28px; opacity: .68; }
 </style>
 <script>

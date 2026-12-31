@@ -1,7 +1,7 @@
 ---
 import { url } from '../utils/url';
 const { film = false } = Astro.props; // 영상에서 온 화면에는 이야기 구역이 없어 원래 홈페이지의 이야기로 보낸다
-const links = [['이야기', film ? url('/#story') : '#story'], ['수업', '#offer'], ['AI 수업', '#ai'], ['후기', '#reviews'], ['교재', '#book'], ['수업료', '#plan']];
+const links = [['이야기', film ? url('/#story') : '#story'], ['수업', '#offer'], ['AI 수업', '#ai'], ['교재', '#book'], ['수업료', '#plan']];
 ---
 <header class="hd" data-hd>
   <a class="hd-name" href="#top">최우진</a>
